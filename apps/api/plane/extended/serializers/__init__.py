@@ -3,7 +3,6 @@
 # See the LICENSE file for details.
 
 from .guest_collaboration import ProjectGuestCollaborationSerializer
-from .issue_bulk_unarchive import IssueBulkUnarchiveSerializer
 from .issue_bulk_update import BulkUpdateValidationError, IssueBulkUpdateSerializer
 from .project_subscriber import ProjectSubscriberSerializer
 from .project_template import (
@@ -18,7 +17,6 @@ __all__ = (
     "ProjectTemplateDataSerializer",
     "ProjectGuestCollaborationSerializer",
     "IssueBulkUpdateSerializer",
-    "IssueBulkUnarchiveSerializer",
     "BulkUpdateValidationError",
     "ProjectSubscriberSerializer",
 )

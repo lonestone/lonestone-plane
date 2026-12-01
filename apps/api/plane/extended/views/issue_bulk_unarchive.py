@@ -7,7 +7,8 @@ from rest_framework.response import Response
 
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
-from plane.extended.serializers import BulkUpdateValidationError, IssueBulkUnarchiveSerializer
+from plane.extended.serializers import BulkUpdateValidationError
+from plane.extended.serializers.issue_bulk_update import parse_issue_ids
 from plane.extended.services import bulk_unarchive_issues
 from plane.utils.host import base_host
 
@@ -20,12 +21,10 @@ class ProjectIssueBulkUnarchiveEndpoint(BaseAPIView):
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
     def post(self, request, slug, project_id):
         try:
-            serializer = IssueBulkUnarchiveSerializer(data=request.data)
-            serializer.is_valid(raise_exception=True)
             result = bulk_unarchive_issues(
                 slug=slug,
                 project_id=project_id,
-                issue_ids=serializer.validated_data["issue_ids"],
+                issue_ids=parse_issue_ids(request.data),
                 actor=request.user,
                 origin=base_host(request=request, is_app=True),
             )

@@ -29,7 +29,7 @@ import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
 import type { TSelectionHelper } from "@/hooks/use-multiple-select";
 import { usePlatformOS } from "@/hooks/use-platform-os";
-import { useCanSelectArchivedWorkItems } from "@/plane-web/hooks/use-can-select-archived-work-items";
+import { useCanSelectArchivedWorkItems } from "@/plane-web/hooks/use-bulk-operation-status";
 import { calculateIdentifierWidth } from "../utils";
 import type { TRenderQuickActions } from "./list-view-types";
 

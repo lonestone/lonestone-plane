@@ -42,6 +42,8 @@ class BulkUpdateValidationError(Exception):
 
 def parse_issue_ids(data) -> list[str]:
     """Validates ``data["issue_ids"]``: a non-empty list of at most ``MAX_BULK_ISSUES`` UUIDs, deduplicated in order."""
+    if not isinstance(data, dict):
+        raise BulkUpdateValidationError("invalid_value", "Request body must be an object")
     raw_ids = data.get("issue_ids")
     if not raw_ids:
         raise BulkUpdateValidationError("issue_ids_required", "issue_ids is required")
@@ -74,9 +76,6 @@ class IssueBulkUpdateSerializer(serializers.Serializer):
     """
 
     def to_internal_value(self, data):
-        if not isinstance(data, dict):
-            raise BulkUpdateValidationError("invalid_value", "Request body must be an object")
-
         issue_ids = parse_issue_ids(data)
 
         properties = data.get("properties")

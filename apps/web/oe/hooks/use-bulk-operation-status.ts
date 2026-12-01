@@ -38,3 +38,15 @@ export const useBulkOperationStatus = (): boolean => {
   if (cycleId && currentProjectCompletedCycleIds?.includes(cycleId)) return false;
   return canEditProjectWorkItems(workspaceSlug, projectId);
 };
+
+/**
+ * Whether archived work items can be selected for a bulk restore. Upstream shows the selection
+ * checkboxes only to users who can edit a work item's properties, which the archived list forbids to
+ * everyone: this lets them be selected while their properties stay read-only. Must be called from an
+ * observer component.
+ */
+export const useCanSelectArchivedWorkItems = (): boolean => {
+  const storeType = useContext(IssuesStoreContext);
+  const isBulkOperationsEnabled = useBulkOperationStatus();
+  return storeType === EIssuesStoreType.ARCHIVED && isBulkOperationsEnabled;
+};

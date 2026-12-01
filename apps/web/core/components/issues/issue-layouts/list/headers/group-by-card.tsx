@@ -23,7 +23,7 @@ import { CreateUpdateEpicModal } from "@/components/epic-modal";
 // constants
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
 import type { TSelectionHelper } from "@/hooks/use-multiple-select";
-import { useCanSelectArchivedWorkItems } from "@/plane-web/hooks/use-can-select-archived-work-items";
+import { useCanSelectArchivedWorkItems } from "@/plane-web/hooks/use-bulk-operation-status";
 
 interface IHeaderGroupByCard {
   groupID: string;
