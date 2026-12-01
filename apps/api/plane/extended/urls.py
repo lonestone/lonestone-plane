@@ -11,6 +11,7 @@ from plane.extended.views import (
     AnnouncementSeenEndpoint,
     NotificationArchiveAllEndpoint,
     ProjectGuestCollaborationEndpoint,
+    ProjectIssueBulkUnarchiveEndpoint,
     ProjectIssueBulkUpdateEndpoint,
     ProjectSubscriberDetailEndpoint,
     ProjectSubscriberEndpoint,
@@ -49,6 +50,11 @@ urlpatterns = [
         "workspaces/<str:slug>/projects/<uuid:project_id>/issues/bulk-update/",
         ProjectIssueBulkUpdateEndpoint.as_view(),
         name="extended-project-issues-bulk-update",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/archived-issues/bulk-unarchive/",
+        ProjectIssueBulkUnarchiveEndpoint.as_view(),
+        name="extended-project-archived-issues-bulk-unarchive",
     ),
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/subscribers/",

@@ -10,11 +10,14 @@ import { useParams } from "react-router";
 import { useTranslation } from "@plane/i18n";
 import { Button } from "@plane/propel/button";
 import { setToast, TOAST_TYPE } from "@plane/propel/toast";
+import { EIssuesStoreType } from "@plane/types";
 import { cn } from "@plane/utils";
 import { useMultipleSelectStore } from "@/hooks/store/use-multiple-select-store";
+import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
 import type { TSelectionHelper } from "@/hooks/use-multiple-select";
 import { BulkLifecycleActions } from "./lifecycle-actions";
 import { BulkPropertiesBar } from "./properties";
+import { BulkRestoreAction } from "./restore-action";
 import type { TBulkProperties } from "./types";
 import { useBulkUpdate } from "./use-bulk-update";
 
@@ -48,6 +51,8 @@ export const BulkOperationsBar = observer(function BulkOperationsBar(props: Prop
   // store hooks
   const { selectedEntityIds } = useMultipleSelectStore();
   const bulkUpdate = useBulkUpdate();
+  // archived work items cannot be edited, archived or deleted: they can only be restored
+  const isArchivedList = useIssueStoreType() === EIssuesStoreType.ARCHIVED;
   // states
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isLifecycleBusy, setIsLifecycleBusy] = useState(false);
@@ -129,19 +134,27 @@ export const BulkOperationsBar = observer(function BulkOperationsBar(props: Prop
           {t("bulk_operations.clear_selection")}
         </Button>
         <div className="h-5 border-l border-subtle" />
-        <BulkPropertiesBar
-          projectId={projectId}
-          disabled={isSubmitting || isLifecycleBusy}
-          onApply={(properties) => void applyProperty(properties)}
-        />
-        <div className="ml-auto">
-          <BulkLifecycleActions
-            issueIds={selectedEntityIds}
-            disabled={isSubmitting || isLifecycleBusy}
-            onBusyChange={setIsLifecycleBusy}
-            onDone={handleClearSelection}
-          />
-        </div>
+        {isArchivedList ? (
+          <div className="ml-auto">
+            <BulkRestoreAction issueIds={selectedEntityIds} onDone={handleClearSelection} />
+          </div>
+        ) : (
+          <>
+            <BulkPropertiesBar
+              projectId={projectId}
+              disabled={isSubmitting || isLifecycleBusy}
+              onApply={(properties) => void applyProperty(properties)}
+            />
+            <div className="ml-auto">
+              <BulkLifecycleActions
+                issueIds={selectedEntityIds}
+                disabled={isSubmitting || isLifecycleBusy}
+                onBusyChange={setIsLifecycleBusy}
+                onDone={handleClearSelection}
+              />
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

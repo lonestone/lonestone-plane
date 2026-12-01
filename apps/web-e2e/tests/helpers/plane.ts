@@ -152,6 +152,16 @@ export async function getArchivedWorkItem(
   return call(session, "GET", `/api/workspaces/${workspaceSlug}/projects/${projectId}/issues/${workItemId}/archive/`);
 }
 
+/** Archives a work item, which must be in a Completed or Cancelled state (upstream's archive of one work item). */
+export async function archiveWorkItem(
+  session: PlaneSession,
+  workspaceSlug: string,
+  projectId: string,
+  workItemId: string
+): Promise<void> {
+  await call(session, "POST", `/api/workspaces/${workspaceSlug}/projects/${projectId}/issues/${workItemId}/archive/`);
+}
+
 export type TProjectDisplayFilters = {
   layout: "list" | "kanban" | "spreadsheet" | "gantt_chart";
   group_by?: string | null;

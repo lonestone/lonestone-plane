@@ -4,6 +4,7 @@
 
 from .announcement import AnnouncementListEndpoint, AnnouncementSeenEndpoint
 from .guest_collaboration import ProjectGuestCollaborationEndpoint
+from .issue_bulk_unarchive import ProjectIssueBulkUnarchiveEndpoint
 from .issue_bulk_update import ProjectIssueBulkUpdateEndpoint
 from .notification_archive import NotificationArchiveAllEndpoint
 from .project_subscriber import ProjectSubscriberDetailEndpoint, ProjectSubscriberEndpoint
@@ -19,6 +20,7 @@ __all__ = (
     "ProjectTemplatePreviewEndpoint",
     "ProjectGuestCollaborationEndpoint",
     "ProjectIssueBulkUpdateEndpoint",
+    "ProjectIssueBulkUnarchiveEndpoint",
     "ProjectSubscriberEndpoint",
     "ProjectSubscriberDetailEndpoint",
     "AnnouncementListEndpoint",
