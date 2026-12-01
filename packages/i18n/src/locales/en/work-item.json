@@ -376,6 +376,12 @@
         "success_message": "{count, plural, one{# work item deleted} other{# work items deleted}}",
         "error_title": "Unable to delete work items",
         "error_message": "Something went wrong. No work item was deleted."
+      },
+      "restore": {
+        "success_title": "Work items restored",
+        "success_message": "{count, plural, one{# work item restored} other{# work items restored}}",
+        "error_title": "Unable to restore work items",
+        "error_message": "Something went wrong. No work item was restored."
       }
     }
   },

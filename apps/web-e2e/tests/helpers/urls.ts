@@ -14,6 +14,10 @@ export function projectIssuesUrl(workspaceSlug: string, projectId: string): stri
   return `/${workspaceSlug}/projects/${projectId}/issues`;
 }
 
+export function projectArchivedIssuesUrl(workspaceSlug: string, projectId: string): string {
+  return `/${workspaceSlug}/projects/${projectId}/archives/issues`;
+}
+
 export function moduleIssuesUrl(workspaceSlug: string, projectId: string, moduleId: string): string {
   return `/${workspaceSlug}/projects/${projectId}/modules/${moduleId}`;
 }

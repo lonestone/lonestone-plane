@@ -16,6 +16,7 @@ const BULK_OPERATION_STORE_TYPES = new Set<EIssuesStoreType>([
   EIssuesStoreType.CYCLE,
   EIssuesStoreType.MODULE,
   EIssuesStoreType.PROJECT_VIEW,
+  EIssuesStoreType.ARCHIVED,
 ]);
 
 /**

@@ -40,6 +40,32 @@ class BulkUpdateValidationError(Exception):
         self.message = message
 
 
+def parse_issue_ids(data) -> list[str]:
+    """Validates ``data["issue_ids"]``: a non-empty list of at most ``MAX_BULK_ISSUES`` UUIDs, deduplicated in order."""
+    raw_ids = data.get("issue_ids")
+    if not raw_ids:
+        raise BulkUpdateValidationError("issue_ids_required", "issue_ids is required")
+    if not isinstance(raw_ids, list):
+        raise BulkUpdateValidationError("invalid_value", "issue_ids must be a list")
+
+    issue_ids = []
+    seen = set()
+    for raw_id in raw_ids:
+        try:
+            issue_id = str(UUID(str(raw_id)))
+        except (TypeError, ValueError):
+            raise BulkUpdateValidationError("invalid_value", "issue_ids must contain UUIDs")
+        if issue_id not in seen:
+            seen.add(issue_id)
+            issue_ids.append(issue_id)
+
+    if len(issue_ids) > MAX_BULK_ISSUES:
+        raise BulkUpdateValidationError(
+            "too_many_issues", f"At most {MAX_BULK_ISSUES} work items can be updated at once"
+        )
+    return issue_ids
+
+
 class IssueBulkUpdateSerializer(serializers.Serializer):
     """Validates ``{issue_ids, properties}``.
 
@@ -51,27 +77,7 @@ class IssueBulkUpdateSerializer(serializers.Serializer):
         if not isinstance(data, dict):
             raise BulkUpdateValidationError("invalid_value", "Request body must be an object")
 
-        raw_ids = data.get("issue_ids")
-        if not raw_ids:
-            raise BulkUpdateValidationError("issue_ids_required", "issue_ids is required")
-        if not isinstance(raw_ids, list):
-            raise BulkUpdateValidationError("invalid_value", "issue_ids must be a list")
-
-        issue_ids = []
-        seen = set()
-        for raw_id in raw_ids:
-            try:
-                issue_id = str(UUID(str(raw_id)))
-            except (TypeError, ValueError):
-                raise BulkUpdateValidationError("invalid_value", "issue_ids must contain UUIDs")
-            if issue_id not in seen:
-                seen.add(issue_id)
-                issue_ids.append(issue_id)
-
-        if len(issue_ids) > MAX_BULK_ISSUES:
-            raise BulkUpdateValidationError(
-                "too_many_issues", f"At most {MAX_BULK_ISSUES} work items can be updated at once"
-            )
+        issue_ids = parse_issue_ids(data)
 
         properties = data.get("properties")
         if not properties:

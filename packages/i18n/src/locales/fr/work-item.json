@@ -376,6 +376,12 @@
         "success_message": "{count, plural, one{# ticket supprimé} many{# tickets supprimés} other{# tickets supprimés}}",
         "error_title": "Impossible de supprimer les tickets",
         "error_message": "Une erreur s'est produite. Aucun ticket n'a été supprimé."
+      },
+      "restore": {
+        "success_title": "Tickets restaurés",
+        "success_message": "{count, plural, one{# ticket restauré} many{# tickets restaurés} other{# tickets restaurés}}",
+        "error_title": "Impossible de restaurer les tickets",
+        "error_message": "Une erreur s'est produite. Aucun ticket n'a été restauré."
       }
     }
   },

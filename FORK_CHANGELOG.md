@@ -24,6 +24,7 @@ Registry of what this fork changes in upstream Plane and relies on from it, grou
 | Inbox archive all (LONESTONEP-14)                    | #16            | None: not in Plane (see "Features not in Plane"). Closest: per-notification archive (Community Edition), stacked notifications archive a group (Pro)                                                                                                                              |
 | What's new dialog                                    | (to be opened) | "What's new" (Community Edition): the help menu opens an iframe of `INSTANCE_CHANGELOG_URL`. The fork's dialog opens by itself, once, by role, with the fork's notes; it replaces the one-time announcement of LONESTONEP-8                                                       |
 | Bulk archive and delete (LONESTONEP-20)              | (to be opened) | Bulk Ops (Pro): archive (Completed or Cancelled work items only) and move to Trash. Gap: Community Edition has no Trash, so a bulk delete cannot be undone                                                                                                                        |
+| Bulk restore from the archives (LONESTONEP-21)       | (to be opened) | None: not in Plane (see "Features not in Plane"). Closest: Restore of one archived work item (Community Edition), bulk restore from Trash (deleted work items, v4.1.0)                                                                                                            |
 | Public asset signing                                 | —              | Partial backport of [Plane #9657](https://github.com/makeplane/plane/pull/9657) for reading description images through the public asset API                                                                                                                                       |
 
 ## Upstream files touched
@@ -39,12 +40,13 @@ Status is relative to upstream: `Modified`, `Added` or `Deleted`.
 
 ### Fork tooling and conventions
 
-| File                | Status   | Change                                                                                    |
-| ------------------- | -------- | ----------------------------------------------------------------------------------------- |
-| `.gitignore`        | Modified | Ignores local Spec Kit files (`.specify/`, `speckit-*` skills, `specs/`)                  |
-| `.husky/pre-commit` | Modified | Runs `tools/check-fork-changelog.mjs --staged` before `lint-staged`                       |
-| `AGENTS.md`         | Modified | Fork conventions: backend namespace, upstream code rules, feature check, changelog, tests |
-| `pyproject.toml`    | Added    | Python project metadata at the repository root                                            |
+| File                                          | Status   | Change                                                                                                                                        |
+| --------------------------------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `.gitignore`                                  | Modified | Ignores local Spec Kit files (`.specify/`, `speckit-*` skills, `specs/`)                                                                      |
+| `.husky/pre-commit`                           | Modified | Runs `tools/check-fork-changelog.mjs --staged` before `lint-staged`                                                                           |
+| `AGENTS.md`                                   | Modified | Fork conventions: backend namespace, upstream code rules, feature check, changelog, tests                                                     |
+| `pyproject.toml`                              | Added    | Python project metadata at the repository root                                                                                                |
+| `.claude/skills/create-pull-request/SKILL.md` | Modified | Screenshots step: captures of real app screens framed in red, replayed with the e2e suite, placed in the PR description; shorter descriptions |
 
 ### Edition layer
 
@@ -273,6 +275,19 @@ Left out on purpose: `apps/web/core/components/dropdowns/member/member-options.t
 
 **How it plugs in**: archive and delete buttons in the fork's bulk actions bar (`apps/web/oe/components/issues/bulk-operations/lifecycle-actions.tsx`). They call upstream's Community Edition bulk endpoints through the store's `archiveBulkIssues` and `removeBulkIssues`; no fork backend code and no upstream source file changed. Not optimistic: upstream's methods take the work items out of the list once the API has answered, and never refetch the view.
 
+### Bulk restore from the archives (LONESTONEP-21)
+
+| File                                                                           | Status   | Change                                                                                                                                                                                                                                                                   |
+| ------------------------------------------------------------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `apps/api/plane/tests/contract/app/test_issue_bulk_unarchive_app.py`           | Added    | Contract tests of the bulk restore endpoint                                                                                                                                                                                                                              |
+| `apps/api/plane/tests/unit/extended/test_issue_bulk_unarchive.py`              | Added    | Unit tests of the bulk restore service and its envelope                                                                                                                                                                                                                  |
+| `apps/web/core/components/issues/issue-layouts/list/block.tsx`                 | Modified | One import, one hook call, and `canSelectIssues` also true when `useCanSelectArchivedWorkItems()` is. Why: upstream shows the checkbox only to users who can edit the work item's properties, which the archived list forbids to everyone; the properties stay read-only |
+| `apps/web/core/components/issues/issue-layouts/list/headers/group-by-card.tsx` | Modified | Same change for the group's "select all" checkbox                                                                                                                                                                                                                        |
+| `packages/i18n/src/locales/en/work-item.json`                                  | Modified | `bulk_operations.lifecycle.restore` keys appended in the fork's `lifecycle` block; no upstream key changed                                                                                                                                                               |
+| `packages/i18n/src/locales/fr/work-item.json`                                  | Modified | `bulk_operations.lifecycle.restore` keys appended in the fork's `lifecycle` block; no upstream key changed                                                                                                                                                               |
+
+**How it plugs in**: `useBulkOperationStatus` (`apps/web/oe/hooks/`) now enables the selection in the archived list, and `useCanSelectArchivedWorkItems` shows its checkboxes. In the archives, the fork's bulk actions bar shows only a Restore button (`apps/web/oe/components/issues/bulk-operations/restore-action.tsx`), with no confirmation, as upstream's restore of one work item. It calls the fork endpoint `POST /api/extended/workspaces/<slug>/projects/<project_id>/archived-issues/bulk-unarchive/` (`plane.extended`, all or nothing, project admins and members), which does for each work item what upstream's `unarchive` does. Optimistic: the work items leave the archived list at once and come back if the API rejects the request (`use-bulk-restore.ts`).
+
 ## Upstream dependencies
 
 Upstream files the fork relies on without changing them. Only the LONESTONEP-5 features are inventoried so far; the dependencies of the earlier features are still to be listed.
@@ -418,6 +433,16 @@ Upstream files the fork relies on without changing them. Only the LONESTONEP-5 f
 | `packages/ui/src/modals/alert-modal.tsx`                    | `AlertModalCore`, the confirmation modal of upstream's delete                                                                                                                                      | `apps/web/oe/components/issues/bulk-operations/lifecycle-actions.tsx` |
 | `packages/i18n/src/locales/*/work-item.json`, `common.json` | `bulk_operations.error_details.invalid_archive_state_group`; `common.archive`, `archiving`, `delete`, `deleting`, `cancel`                                                                         | `apps/web/oe/components/issues/bulk-operations/lifecycle-actions.tsx` |
 
+### Bulk restore from the archives (LONESTONEP-21)
+
+| Upstream file                                                                      | What the fork relies on                                                                                                                                                                        | Fork code                                                                                   |
+| ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `apps/api/plane/app/views/issue/archive.py`                                        | `IssueArchiveViewSet.unarchive`: clears `archived_at` and logs an `issue.activity.updated` activity with the serialized work item; copied for several work items, same roles (admins, members) | `apps/api/plane/extended/services/issue_bulk_unarchive.py`, `views/issue_bulk_unarchive.py` |
+| `apps/api/plane/bgtasks/issue_activities_task.py`                                  | `track_archive_at`: `{"archived_at": None}` logs "has restored the issue"                                                                                                                      | `apps/api/plane/extended/services/issue_bulk_unarchive.py`                                  |
+| `apps/web/core/store/issue/archived/issue.store.ts`                                | `restoreIssue`'s local update, done for several work items: `issues.updateIssue(id, { archived_at: null })` and `removeIssueFromList`; `addIssueToList` to revert                              | `apps/web/oe/components/issues/bulk-operations/use-bulk-restore.ts`                         |
+| `apps/web/core/components/issues/issue-layouts/list/roots/archived-issue-root.tsx` | The archived list uses the shared list layout (`list/default.tsx`), which renders `IssueBulkOperationsRoot`, and forbids editing properties (`canEditPropertiesBasedOnProject = () => false`)  | `apps/web/oe/hooks/use-can-select-archived-work-items.ts`                                   |
+| `packages/i18n/src/locales/*/common.json`                                          | `restore` ("Restore"), the button's label                                                                                                                                                      | `apps/web/oe/components/issues/bulk-operations/restore-action.tsx`                          |
+
 ## Features not in Plane
 
 ### Guest collaboration
@@ -460,3 +485,12 @@ Upstream files the fork relies on without changing them. Only the LONESTONEP-5 f
 - **Risk on upstream merges**: if Plane ships its own "Archive all", it will clash in the inbox header (`sidebar/header/options/root.tsx`): keep only one button.
 - **Upstream files**: `apps/web/core/components/workspace-notifications/sidebar/header/options/root.tsx` (one import, one line), and keys appended to `packages/i18n/src/locales/{en,fr}/notification.json` (details under "Upstream files touched").
 - **Behaviour**: the button archives what the inbox view shows (tab, type and unread filters), loaded pages or not, after a confirmation. Snoozed notifications stay; the button is hidden in the archived and snoozed views.
+
+### Bulk restore from the archives (LONESTONEP-21)
+
+- **Not in Plane**: no plan selects several archived work items or restores them at once. Plane restores one archived work item at a time from the Archives view ("•••" → Restore, docs.plane.so/work-items/create-and-manage-work-items) and its API unarchives one work item per call (developers.plane.so/api-reference/v2/work-items/unarchive-work-item). Bulk Ops archive, they do not restore; the bulk restore of v4.1.0 is for Trash (deleted work items), not the archives.
+- **Why built anyway**: taking several work items out of the archives one by one is tedious; once restored, they can be edited together with the bulk actions bar (LONESTONEP-5, LONESTONEP-20).
+- **Decided by**: Tatiana Grange, on 2026-12-01.
+- **Risk on upstream merges**: if Plane ships a bulk restore, or bulk operations in the archives, it would clash with the fork's selection in the archived list and its restore button: keep only one.
+- **Upstream files**: `apps/web/core/components/issues/issue-layouts/list/block.tsx` and `list/headers/group-by-card.tsx` (one import, one hook call, one condition each), keys appended to `packages/i18n/src/locales/{en,fr}/work-item.json`, and two backend test files (details under "Upstream files touched").
+- **Behaviour**: in a project's archives (list layout), admins and members select archived work items and restore them in one action, without confirmation; the properties of archived work items stay read-only. Up to 500 work items per request.
