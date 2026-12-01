@@ -6,6 +6,8 @@
 
 import archiveAll from "./assets/lonestone-13-archive-all.png?url";
 import modalAttachments from "./assets/lonestone-13-modal-attachments.png?url";
+import bulkArchiveDelete from "./assets/lonestone-14-bulk-archive-delete.png?url";
+import bulkRestore from "./assets/lonestone-14-bulk-restore.png?url";
 
 /** A text in English, and in French when the fork has it: other languages read the English one. */
 export type TLocalizedText = { en: string; fr?: string };
@@ -51,6 +53,43 @@ export const RELEASE_NOTES: TReleaseNote[] = [
         imageAlt: {
           en: "The work item modal with two files attached",
           fr: "La fenêtre de création d'un ticket avec deux fichiers joints",
+        },
+      },
+    ],
+  },
+  {
+    key: "release-notes.lonestone.14",
+    date: "2026-12-01",
+    audience: "members",
+    items: [
+      {
+        title: {
+          en: "Archive or delete several work items at once",
+          fr: "Archivez ou supprimez plusieurs tickets d'un coup",
+        },
+        body: {
+          en: "Select work items in the list layout: Archive (Completed or Cancelled work items) and Delete (project admins) are in the bulk actions bar, after a confirmation.",
+          fr: "Sélectionnez des tickets dans la vue liste : Archive (tickets Terminés ou Annulés) et Delete (admins du projet) sont dans la barre d'actions groupées, après confirmation.",
+        },
+        image: bulkArchiveDelete,
+        imageAlt: {
+          en: "The bulk actions bar with Archive and Delete, three work items selected",
+          fr: "La barre d'actions groupées avec Archive et Delete, trois tickets sélectionnés",
+        },
+      },
+      {
+        title: {
+          en: "Restore several work items from the archives",
+          fr: "Restaurez plusieurs tickets depuis les archives",
+        },
+        body: {
+          en: "In a project's Archives, select archived work items and click Restore: they are back in the project's views.",
+          fr: "Dans les Archives d'un projet, sélectionnez des tickets archivés et cliquez sur Restore : ils reviennent dans les vues du projet.",
+        },
+        image: bulkRestore,
+        imageAlt: {
+          en: "The project's archives with two work items selected and the Restore button",
+          fr: "Les archives d'un projet avec deux tickets sélectionnés et le bouton Restore",
         },
       },
     ],

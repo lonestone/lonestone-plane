@@ -12,9 +12,9 @@ import { projectIssuesUrl } from "./helpers/urls";
 
 // The fork's "What's new" dialog: the latest entry of apps/web/oe/components/announcements/release-notes.ts
 
-const NOTE = { key: "release-notes.lonestone.13", date: "2026-11-25" };
+const NOTE = { key: "release-notes.lonestone.14", date: "2026-12-01" };
 /** Keys of the entries before NOTE, still in RELEASE_NOTES: marked seen, since the dialog shows the oldest unseen. */
-const OLDER_NOTES: string[] = [];
+const OLDER_NOTES: string[] = ["release-notes.lonestone.13"];
 
 /** Test users join today, after the note: move their sign-up date, and mark the older notes seen. */
 function joinedOn(userId: string, dateJoined: string): void {
@@ -56,10 +56,14 @@ test("a workspace admin who joined before the release is told what's new, once",
   await page.goto(projectIssuesUrl(project.workspaceSlug, project.projectId));
   await expect(whatsNew(page)).toBeVisible({ timeout: 30_000 });
   const dialog = page.getByRole("dialog");
-  await expect(dialog.getByRole("heading", { name: "Archive your whole inbox" })).toBeVisible();
-  await expect(dialog.getByRole("img", { name: "The Archive all button in the inbox header" })).toBeVisible();
-  await expect(dialog.getByRole("heading", { name: "Attach files when creating a work item" })).toBeVisible();
-  await expect(dialog.getByRole("img", { name: "The work item modal with two files attached" })).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "Archive or delete several work items at once" })).toBeVisible();
+  await expect(
+    dialog.getByRole("img", { name: "The bulk actions bar with Archive and Delete, three work items selected" })
+  ).toBeVisible();
+  await expect(dialog.getByRole("heading", { name: "Restore several work items from the archives" })).toBeVisible();
+  await expect(
+    dialog.getByRole("img", { name: "The project's archives with two work items selected and the Restore button" })
+  ).toBeVisible();
 
   const seen = seenRequest(page);
   await dialog.getByRole("button", { name: "Got it" }).click();
