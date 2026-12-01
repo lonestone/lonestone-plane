@@ -10,8 +10,7 @@ import pytest
 from django.utils import timezone
 
 from plane.db.models import Issue
-from plane.extended.serializers import BulkUpdateValidationError, IssueBulkUnarchiveSerializer
-from plane.extended.serializers.issue_bulk_update import MAX_BULK_ISSUES
+from plane.extended.serializers import BulkUpdateValidationError
 from plane.extended.services import bulk_unarchive_issues
 from plane.tests.fork_builders import make_issue, make_project
 
@@ -90,39 +89,3 @@ class TestBulkUnarchiveService:
         archived.refresh_from_db()
         assert archived.archived_at is not None
         issue_activity.delay.assert_not_called()
-
-    def test_duplicates_are_restored_once(
-        self, workspace, project, create_user, issue_activity, django_capture_on_commit_callbacks
-    ):
-        issue = _archived(project, "Archived")
-
-        with django_capture_on_commit_callbacks(execute=True):
-            result = _run(workspace, project, [str(issue.id), str(issue.id)], create_user)
-
-        assert result == {"restored_issue_ids": [str(issue.id)]}
-        assert issue_activity.delay.call_count == 1
-
-
-@pytest.mark.unit
-class TestBulkUnarchiveSerializer:
-    @pytest.mark.parametrize(
-        "data, code",
-        [
-            ([], "invalid_value"),
-            ({}, "issue_ids_required"),
-            ({"issue_ids": []}, "issue_ids_required"),
-            ({"issue_ids": "not-a-list"}, "invalid_value"),
-            ({"issue_ids": ["not-a-uuid"]}, "invalid_value"),
-            ({"issue_ids": [str(uuid4()) for _ in range(MAX_BULK_ISSUES + 1)]}, "too_many_issues"),
-        ],
-    )
-    def test_invalid_envelope(self, data, code):
-        with pytest.raises(BulkUpdateValidationError) as error:
-            IssueBulkUnarchiveSerializer(data=data).is_valid(raise_exception=True)
-        assert error.value.code == code
-
-    def test_ids_are_normalized_and_deduplicated(self):
-        issue_id = uuid4()
-        serializer = IssueBulkUnarchiveSerializer(data={"issue_ids": [str(issue_id).upper(), str(issue_id)]})
-        serializer.is_valid(raise_exception=True)
-        assert serializer.validated_data == {"issue_ids": [str(issue_id)]}

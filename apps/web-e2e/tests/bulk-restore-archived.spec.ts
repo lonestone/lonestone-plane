@@ -56,7 +56,7 @@ test.describe("bulk restore from the archives", () => {
     expect(stillArchived.archived_at).toBeTruthy();
   });
 
-  test("offers only Restore in the archives, and leaves the properties read-only", async ({ page, project }) => {
+  test("offers only Restore in the archives", async ({ page, project }) => {
     const items = await createArchivedWorkItems(project, ["Archived"]);
 
     await openAndSelect(page, project, items);
